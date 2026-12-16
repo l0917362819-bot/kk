@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis BioTelemetry — Connected Devices &amp; Baselines</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c14f322e0a0b8985===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090B10',
+        'on-surface': '#EEF0FE',
+        'surface-container': '#11151E',
+        'surface-container-high': '#181E2C',
+        'on-surface-variant': '#A8ABB7',
+        'outline': '#5A5E69',
+        'outline-variant': '#242D40',
+        'primary': '#00E5FF',
+        'on-primary': '#001F24',
+        'primary-container': '#00363D',
+        'on-primary-container': '#9CF0FF',
+        'secondary': '#A78BFA',
+        'on-secondary': '#21005E',
+        'secondary-container': '#381385',
+        'on-secondary-container': '#E8DDFF',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#F59E0B',
+        'on-warning': '#251A00',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FDE68A',
+        'error': '#FF4D6D',
+        'on-error': '#180005',
+        'error-container': '#4C0519',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['10px', { lineHeight: '13px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-xl': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .telemetry-card-glow {
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    }
+    .dock-shadow {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen w-full max-w-md mx-auto bg-surface flex flex-col relative pb-24">
+
+    <!-- 1. TOP TELEMETRY STATUS HEADER (Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin pt-gutter-md pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline-variant">
+          <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm flex items-center justify-center border border-primary">EV</span>
+          <div class="text-left">
+            <div class="font-title text-title-md text-on-surface leading-none" data-design-text-token="title-md">Dr. E. Vance</div>
+            <div class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">ID-049 · LAB-SYNC</div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: badge-numeric -->
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm tabular-nums">
+            <span data-design-text-token="mono-sm">99.4% CAL</span>
+          </span>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="triggerCalibration()" class="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 active:scale-95 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">ecg_heart</span>
+            <span data-design-text-token="label-md">Scan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Sensor Sync Strip -->
+      <div class="grid grid-cols-4 gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">ECG 250Hz</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">CGM 5m</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">Ring 94%</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">Lab 06:00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT: CONNECTED DEVICES & BASELINES -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-md">
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-md text-on-surface whitespace-nowrap">Devices &amp; Baselines</h1>
+        <span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-mono text-mono-sm shrink-0 whitespace-nowrap">4 / 4 ONLINE</span>
+      </div>
+
+      <!-- SIGNAL INTEGRITY & CALIBRATION SUMMARY -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">tune</span>
+            <h2 class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Signal Integrity</h2>
+          </div>
+          <span id="cal-status-pill" class="font-mono text-mono-sm text-success tabular-nums shrink-0 whitespace-nowrap">DRIFT ±1.2 ms</span>
+        </header>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">COMPOSITE</span>
+            <span class="font-mono text-mono-md text-primary tabular-nums">99.4%</span>
+            <span class="font-mono text-mono-sm text-success">Locked</span>
+          </div>
+          <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">ARTIFACT REJ.</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums">0.3%</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">24H Mean</span>
+          </div>
+          <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">LAST SYNC</span>
+            <span id="last-sync-time" class="font-mono text-mono-md text-on-surface tabular-nums">12s ago</span>
+            <span class="font-mono text-mono-sm text-primary">BLE 5.3</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="triggerCalibration()" class="w-full py-gutter-sm rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+          Run Multi-Sensor Calibration
+        </button>
+      </article>
+
+      <!-- CONNECTED HARDWARE MATRIX -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">sensors</span>
+            <h2 class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Connected Hardware</h2>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface-variant shrink-0">TELEMETRY BUS</span>
+        </header>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Device 1: Polar H10 -->
+          <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+                <span class="font-title text-title-md text-on-surface">Polar H10 ECG Strap</span>
+              </div>
+              <span class="font-mono text-mono-sm text-success tabular-nums shrink-0">99.6% SNR</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              <span>250Hz Lead-I · 1.2 kΩ</span>
+              <span>BAT 88%</span>
+            </div>
+          </div>
+
+          <!-- Device 2: Dexcom G7 -->
+          <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+                <span class="font-title text-title-md text-on-surface">Dexcom G7 CGM</span>
+              </div>
+              <span class="font-mono text-mono-sm text-success tabular-nums shrink-0">MARD 8.2%</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              <span>5m Interstitial · Day 6/10</span>
+              <span>ACTIVE</span>
+            </div>
+          </div>
+
+          <!-- Device 3: Oura Gen 4 -->
+          <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+                <span class="font-title text-title-md text-on-surface">Oura Gen 4 Ring</span>
+              </div>
+              <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0">99.4% LOCK</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              <span>PPG + Temp · FW v4.12</span>
+              <span>BAT 94%</span>
+            </div>
+          </div>
+
+          <!-- Device 4: Quest Clinical Lab Sync -->
+          <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+                <span class="font-title text-title-md text-on-surface">Clinical Lab Panel</span>
+              </div>
+              <span class="font-mono text-mono-sm text-secondary tabular-nums shrink-0">42 MARKERS</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              <span>FHIR R4 API · Verified</span>
+              <span>06:00 UTC</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ROLLING PHYSIOLOGICAL BASELINES -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">ssid_chart</span>
+            <h2 class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Rolling Baselines</h2>
+          </div>
+          <div role="tablist" aria-label="Baseline window" class="inline-flex items-center gap-gutter-xs p-0.5 rounded bg-surface border border-outline-variant">
+            <button type="button" onclick="selectBaselineWindow(this, &#39;7D&#39;)" class="baseline-win-btn px-gutter-xs py-0.5 rounded-sm font-mono text-mono-sm text-on-surface-variant">7D</button>
+            <button type="button" onclick="selectBaselineWindow(this, &#39;14D&#39;)" class="baseline-win-btn px-gutter-xs py-0.5 rounded-sm font-mono text-mono-sm bg-surface-container-high text-primary border border-primary">14D</button>
+            <button type="button" onclick="selectBaselineWindow(this, &#39;30D&#39;)" class="baseline-win-btn px-gutter-xs py-0.5 rounded-sm font-mono text-mono-sm text-on-surface-variant">30D</button>
+            <button type="button" onclick="selectBaselineWindow(this, &#39;90D&#39;)" class="baseline-win-btn px-gutter-xs py-0.5 rounded-sm font-mono text-mono-sm text-on-surface-variant">90D</button>
+          </div>
+        </header>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between py-gutter-xs border-b border-outline-variant">
+            <span class="font-body text-body-md text-on-surface">Resting Heart Rate</span>
+            <span id="base-rhr" class="font-mono text-mono-md text-on-surface tabular-nums">51.1 ± 1.8 bpm</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-xs border-b border-outline-variant">
+            <span class="font-body text-body-md text-on-surface">HRV (RMSSD Corridor)</span>
+            <span id="base-hrv" class="font-mono text-mono-md text-primary tabular-nums">67.4 ms (61–74)</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-xs border-b border-outline-variant">
+            <span class="font-body text-body-md text-on-surface">Nocturnal SpO2</span>
+            <span id="base-spo2" class="font-mono text-mono-md text-success tabular-nums">98.4% (Min 96.8%)</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-xs border-b border-outline-variant">
+            <span class="font-body text-body-md text-on-surface">Fasting Glucose</span>
+            <span id="base-glucose" class="font-mono text-mono-md text-on-surface tabular-nums">89 mg/dL · CV 12.4%</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-xs">
+            <span class="font-body text-body-md text-on-surface">Core Temp Baseline</span>
+            <span id="base-temp" class="font-mono text-mono-md text-on-surface tabular-nums">36.42 ± 0.15 °C</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Clinical Disclaimer -->
+      <p class="font-body text-body-sm text-on-surface-variant text-center px-gutter-md">
+        Telemetry visualization for preventive health tracking only; not intended for medical diagnosis or clinical decision-making.
+      </p>
+    </main>
+
+    <!-- 5. FLOATING BOTTOM NAVIGATION DOCK (Shell Parity, Devices Active) -->
+    <nav aria-label="Primary destinations" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 bg-surface-container-high border border-outline-variant rounded-full px-gutter-sm py-gutter-xs dock-shadow">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../command-center/CommandCenter.html" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-sm">Command</span>
+          </a>
+        </li>
+        <li>
+          <a href="../diagnostic-drilldown/DiagnosticDrillDown.html" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+            <span class="font-label text-label-sm">Diag</span>
+          </a>
+        </li>
+        <li>
+          <a href="../command-center/CommandCenter.html" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span class="font-label text-label-sm">Trends</span>
+          </a>
+        </li>
+        <li>
+          <a href="../command-center/CommandCenter.html" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">ecg_heart</span>
+            <span class="font-label text-label-sm">Scans</span>
+          </a>
+        </li>
+        <li>
+          <a href="#top" aria-current="page" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full bg-primary-container text-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sensors</span>
+            <span class="font-label text-label-sm">Devices</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    const baselineData = {
+      '7D': { rhr: '50.4 ± 1.5 bpm', hrv: '68.1 ms (62–75)', spo2: '98.5% (Min 97.0%)', glucose: '90 mg/dL · CV 11.8%', temp: '36.44 ± 0.12 °C' },
+      '14D': { rhr: '51.1 ± 1.8 bpm', hrv: '67.4 ms (61–74)', spo2: '98.4% (Min 96.8%)', glucose: '89 mg/dL · CV 12.4%', temp: '36.42 ± 0.15 °C' },
+      '30D': { rhr: '51.8 ± 2.1 bpm', hrv: '65.9 ms (59–73)', spo2: '98.3% (Min 96.4%)', glucose: '91 mg/dL · CV 13.1%', temp: '36.40 ± 0.18 °C' },
+      '90D': { rhr: '52.3 ± 2.4 bpm', hrv: '64.2 ms (57–72)', spo2: '98.2% (Min 96.1%)', glucose: '92 mg/dL · CV 13.6%', temp: '36.39 ± 0.20 °C' }
+    };
+
+    function selectBaselineWindow(btn, win) {
+      document.querySelectorAll('.baseline-win-btn').forEach(b => {
+        b.classList.remove('bg-surface-container-high', 'text-primary', 'border', 'border-primary');
+        b.classList.add('text-on-surface-variant');
+      });
+      btn.classList.add('bg-surface-container-high', 'text-primary', 'border', 'border-primary');
+      btn.classList.remove('text-on-surface-variant');
+      const d = baselineData[win];
+      if (d) {
+        document.getElementById('base-rhr').textContent = d.rhr;
+        document.getElementById('base-hrv').textContent = d.hrv;
+        document.getElementById('base-spo2').textContent = d.spo2;
+        document.getElementById('base-glucose').textContent = d.glucose;
+        document.getElementById('base-temp').textContent = d.temp;
+      }
+    }
+
+    function triggerCalibration() {
+      document.getElementById('cal-status-pill').textContent = 'LOCKED ±0.8 ms';
+      document.getElementById('last-sync-time').textContent = 'Just now';
+    }
+  </script>
+
+
+</body></html>

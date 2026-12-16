@@ -1,0 +1,860 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis BioTelemetry — Command Center</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c14f322e0a0b8985===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090B10',
+        'on-surface': '#EEF0FE',
+        'surface-container': '#11151E',
+        'surface-container-high': '#181E2C',
+        'on-surface-variant': '#A8ABB7',
+        'outline': '#5A5E69',
+        'outline-variant': '#242D40',
+        'primary': '#00E5FF',
+        'on-primary': '#001F24',
+        'primary-container': '#00363D',
+        'on-primary-container': '#9CF0FF',
+        'secondary': '#A78BFA',
+        'on-secondary': '#21005E',
+        'secondary-container': '#381385',
+        'on-secondary-container': '#E8DDFF',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#F59E0B',
+        'on-warning': '#251A00',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FDE68A',
+        'error': '#FF4D6D',
+        'on-error': '#180005',
+        'error-container': '#4C0519',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['10px', { lineHeight: '13px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-xl': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .telemetry-card-glow {
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    }
+    .dock-shadow {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen w-full max-w-md mx-auto bg-surface flex flex-col relative pb-24">
+
+    <!-- 1. TOP TELEMETRY STATUS HEADER -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin pt-gutter-md pb-gutter-md flex flex-col gap-gutter-md">
+      <!-- Row 1: Profile Switcher + Calibration + Quick Scan -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="relative">
+          <button id="profile-switcher-btn" type="button" onclick="toggleProfileMenu()" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline-variant hover:border-primary transition-colors duration-state-change" aria-expanded="false" aria-controls="profile-menu">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm flex items-center justify-center border border-primary">EV</span>
+            <div class="text-left">
+              <div id="active-profile-name" class="font-title text-title-md text-on-surface leading-none" data-design-text-token="title-md">Dr. E. Vance</div>
+              <div id="active-profile-id" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">ID-049 · LAB-SYNC</div>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+
+          <!-- Profile Switcher Dropdown -->
+          <div id="profile-menu" class="hidden absolute left-0 mt-gutter-xs w-56 bg-surface-container-high border border-outline-variant rounded-md p-gutter-xs z-50 dock-shadow">
+            <button type="button" onclick="selectProfile(&#39;Dr. E. Vance&#39;, &#39;EV&#39;, &#39;ID-049 · LAB-SYNC&#39;, 92, &#39;+4.2&#39;)" class="w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded hover:bg-surface-container text-left">
+              <div>
+                <div class="font-title text-title-md text-on-surface">Dr. E. Vance</div>
+                <div class="font-mono text-mono-sm text-on-surface-variant">ID-049 · Primary Subject</div>
+              </div>
+              <span class="font-mono text-mono-sm text-primary">92</span>
+            </button>
+            <button type="button" onclick="selectProfile(&#39;M. Chen&#39;, &#39;MC&#39;, &#39;ID-118 · VO2-LAB&#39;, 84, &#39;-1.8&#39;)" class="w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded hover:bg-surface-container text-left">
+              <div>
+                <div class="font-title text-title-md text-on-surface">M. Chen</div>
+                <div class="font-mono text-mono-sm text-on-surface-variant">ID-118 · Endurance Cohort</div>
+              </div>
+              <span class="font-mono text-mono-sm text-warning">84</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: badge-numeric -->
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm tabular-nums">
+            <span data-design-text-token="mono-sm">99.4% CAL</span>
+          </span>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openScanModal()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 active:scale-95 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">ecg_heart</span>
+            <span data-design-text-token="label-md">Scan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Live Sensor Sync Strip -->
+      <div class="grid grid-cols-4 gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">ECG 250Hz</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">CGM 5m</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">Ring 94%</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">Lab 06:00</span>
+        </div>
+      </div>
+
+      <!-- Row 3: Readiness Composite Score Banner -->
+      <div class="flex items-center justify-between gap-gutter-md bg-surface-container border border-outline-variant rounded-md p-gutter-md telemetry-card-glow">
+        <div class="flex items-center gap-gutter-md">
+          <!-- Circular Gauge Ring -->
+          <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 56 56" class="w-14 h-14 -rotate-90" aria-hidden="true">
+              <circle cx="28" cy="28" r="23" fill="none" stroke="#242D40" stroke-width="4.5"></circle>
+              <circle id="readiness-ring" cx="28" cy="28" r="23" fill="none" stroke="#00E5FF" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="11.5"></circle>
+            </svg>
+            <span id="readiness-score-val" class="absolute font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">92</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Readiness</span>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">
+                <span data-design-text-token="label-sm">OPTIMAL</span>
+              </span>
+            </div>
+            <p class="font-mono text-mono-sm text-success tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">
+              <span id="readiness-delta">+4.2</span> vs 7D (87.8)
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="switchTab(&#39;diagnostics&#39;)" class="shrink-0 whitespace-nowrap px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-primary font-label text-label-sm hover:border-primary transition-colors duration-state-change">
+          Drill-Down
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- =========================================================
+           VIEW 1: COMMAND CENTER (Primary Physiological Bento Grid)
+           ========================================================= -->
+      <section id="view-command" class="flex flex-col gap-gutter-md" aria-label="Command Center">
+
+        <!-- 2A. AUTONOMIC & CARDIOVASCULAR MODULE -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">cardiology</span>
+              <h2 class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Autonomic &amp; Cardiac</h2>
+            </div>
+            <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0 whitespace-nowrap" data-design-text-token="mono-sm">LEAD-I · 250Hz</span>
+          </header>
+
+          <!-- Real-Time ECG Rhythm Strip Preview -->
+          <div class="bg-surface border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-on-surface-variant">SINUS RHYTHM · QTc 408ms</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums">PR 156ms</span>
+            </div>
+            <svg viewBox="0 0 320 46" class="w-full h-11" aria-label="Real-time ECG Lead-I waveform">
+              <path d="M0,26 L18,26 L22,23 L26,26 L34,26 L37,29 L41,6 L45,38 L49,26 L58,26 Q64,19 70,26 L92,26 L96,23 L100,26 L108,26 L111,29 L115,5 L119,39 L123,26 L132,26 Q138,19 144,26 L166,26 L170,23 L174,26 L182,26 L185,29 L189,7 L193,37 L197,26 L206,26 Q212,19 218,26 L240,26 L244,23 L248,26 L256,26 L259,29 L263,6 L267,38 L271,26 L280,26 Q286,19 292,26 L320,26" fill="none" stroke="#00E5FF" stroke-width="1.6" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+
+          <!-- 2x2 Bento Metrics -->
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <!-- RHR -->
+            <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Resting HR</span>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-mono text-mono-lg text-on-surface tabular-nums">49</span>
+                <span class="font-body text-body-sm text-on-surface-variant">bpm</span>
+              </div>
+              <span class="font-mono text-mono-sm text-success tabular-nums">-2.1 vs 14D</span>
+            </div>
+
+            <!-- HRV RMSSD -->
+            <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">HRV (RMSSD)</span>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-mono text-mono-lg text-primary tabular-nums">68</span>
+                <span class="font-body text-body-sm text-on-surface-variant">ms</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">14D Band: 61–74</span>
+            </div>
+
+            <!-- Orthostatic Response -->
+            <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Orthostatic Δ</span>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-mono text-mono-md text-on-surface tabular-nums">+11</span>
+                <span class="font-body text-body-sm text-on-surface-variant">bpm</span>
+              </div>
+              <span class="font-mono text-mono-sm text-success">Normal Recovery</span>
+            </div>
+
+            <!-- Blood Pressure Trend -->
+            <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">BP Trend (AM)</span>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-mono text-mono-md text-on-surface tabular-nums">114/72</span>
+                <span class="font-body text-body-sm text-on-surface-variant">mmHg</span>
+              </div>
+              <span class="font-mono text-mono-sm text-success tabular-nums">MAP 86 · Stable</span>
+            </div>
+          </div>
+
+          <!-- 14-Day HRV Baseline Band Sparkline -->
+          <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant">14-DAY RMSSD CORRIDOR (MS)</span>
+              <span class="font-mono text-mono-sm text-primary tabular-nums">68 ms · 68th pct</span>
+            </div>
+            <svg viewBox="0 0 320 42" class="w-full h-10" aria-label="14-day HRV baseline band">
+              <path d="M0,12 L40,10 L80,14 L120,11 L160,9 L200,13 L240,10 L280,8 L320,10 L320,30 L280,28 L240,31 L200,33 L160,29 L120,30 L80,32 L40,29 L0,30 Z" fill="#00E5FF" fill-opacity="0.12"></path>
+              <path d="M0,22 L40,19 L80,25 L120,20 L160,16 L200,26 L240,18 L280,15 L320,17" fill="none" stroke="#00E5FF" stroke-width="1.8" stroke-linecap="round"></path>
+              <circle cx="320" cy="17" r="3" fill="#00E5FF"></circle>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 2B. METABOLIC & BIOENERGETIC MODULE -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">bolt</span>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Metabolic &amp; Bioenergetic</h2>
+            </div>
+            <span class="font-mono text-mono-sm text-success tabular-nums">TIR 98.4%</span>
+          </header>
+
+          <!-- Continuous Glycemic Curve -->
+          <div class="bg-surface border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span class="font-label text-label-sm text-on-surface-variant uppercase block">Interstitial Glucose (CGM)</span>
+                <div class="flex items-baseline gap-gutter-xs">
+                  <span class="font-mono text-mono-lg text-on-surface tabular-nums">91</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">mg/dL · CV 12.4%</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-success tabular-nums">0.2 mg/dL/min →</span>
+            </div>
+            <svg viewBox="0 0 320 48" class="w-full h-12" aria-label="24-hour continuous glucose curve">
+              <rect x="0" y="10" width="320" height="24" fill="#10B981" fill-opacity="0.08"></rect>
+              <line x1="0" y1="10" x2="320" y2="10" stroke="#242D40" stroke-dasharray="3 3" stroke-width="1"></line>
+              <line x1="0" y1="34" x2="320" y2="34" stroke="#242D40" stroke-dasharray="3 3" stroke-width="1"></line>
+              <path d="M0,26 C30,25 45,28 65,24 C85,20 100,13 120,16 C140,19 160,27 185,26 C210,25 230,15 255,19 C280,23 300,24 320,22" fill="none" stroke="#10B981" stroke-width="1.8"></path>
+              <circle cx="320" cy="22" r="3" fill="#10B981"></circle>
+            </svg>
+          </div>
+
+          <!-- 3-Column Bioenergetic Strip -->
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">VO2 MAX</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums">54.8</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums">+0.6 mL/kg</span>
+            </div>
+            <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">EXPENDITURE</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums">2,480</span>
+              <span class="font-mono text-mono-sm text-warning tabular-nums">Strain 14.2</span>
+            </div>
+            <div class="bg-surface-container-high border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">HYDRATION</span>
+              <span class="font-mono text-mono-md text-primary tabular-nums">96.2%</span>
+              <span class="font-mono text-mono-sm text-success">Euhydrated</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2C. MULTI-SYSTEM BIOMARKER MATRIX -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">biotech</span>
+              <h2 class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Biomarker Matrix</h2>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant shrink-0 whitespace-nowrap">TAP FOR DETAIL</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- Row 1: Cardiovascular -->
+            <button type="button" onclick="openBiomarkerDrawer(&#39;hs-CRP (Cardiovascular)&#39;, &#39;0.42 mg/L&#39;, &#39;Ref: &lt; 1.0 mg/L&#39;, &#39;OPTIMAL&#39;, &#39;success&#39;, &#39;94th percentile low-inflammation corridor; consistent with 90-day ApoB 68 mg/dL.&#39;)" class="w-full text-left bg-surface-container-high border border-outline-variant hover:border-primary rounded p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-md text-on-surface">Cardiovascular · hs-CRP</span>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">0.42 mg/L</span>
+                  <span class="px-gutter-xs py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">OPT</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div class="flex-1 h-1.5 bg-surface rounded-full overflow-hidden">
+                  <div class="h-full w-1/4 bg-success rounded-full"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">ApoB 68 · 0–1.0</span>
+              </div>
+            </button>
+
+            <!-- Row 2: Respiratory / SpO2 -->
+            <button type="button" onclick="openBiomarkerDrawer(&#39;Respiratory · Nocturnal SpO2&#39;, &#39;98.6 %&#39;, &#39;Ref: 95.0 – 100%&#39;, &#39;OPTIMAL&#39;, &#39;success&#39;, &#39;Mean nocturnal oxygen saturation 98.6% with respiratory rate 14.2 br/min and zero desaturation events.&#39;)" class="w-full text-left bg-surface-container-high border border-outline-variant hover:border-primary rounded p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-md text-on-surface">Respiratory · SpO2 / RR</span>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">98.6% · 14.2</span>
+                  <span class="px-gutter-xs py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">OPT</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div class="flex-1 h-1.5 bg-surface rounded-full overflow-hidden">
+                  <div class="h-full w-11/12 bg-primary rounded-full"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">95–100%</span>
+              </div>
+            </button>
+
+            <!-- Row 3: Sleep Architecture (Soft Violet) -->
+            <button type="button" onclick="openBiomarkerDrawer(&#39;Sleep Architecture&#39;, &#39;7h 35m&#39;, &#39;Target: 7h 45m (-14m Debt)&#39;, &#39;CIRCADIAN&#39;, &#39;secondary&#39;, &#39;REM 1h 52m (24.6%), Deep 1h 38m (21.5%), Light 4h 05m (53.9%), Awake 18m. Phase onset delayed +38m.&#39;)" class="w-full text-left bg-surface-container-high border border-outline-variant hover:border-secondary rounded p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-md text-on-surface">Sleep Architecture</span>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-md text-secondary tabular-nums">7h 35m</span>
+                  <span class="px-gutter-xs py-gutter-xs rounded-sm bg-secondary-container text-on-secondary-container font-label text-label-sm">-14m DEBT</span>
+                </div>
+              </div>
+              <!-- Stacked REM / Deep / Light / Awake bar -->
+              <div class="w-full h-2 rounded-full overflow-hidden flex gap-0.5 bg-surface">
+                <div class="h-full bg-secondary w-1/4" title="REM 1h 52m"></div>
+                <div class="h-full bg-primary w-1/5" title="Deep 1h 38m"></div>
+                <div class="h-full bg-on-surface-variant w-1/2 opacity-50" title="Light 4h 05m"></div>
+                <div class="h-full bg-warning w-1/12" title="Awake 18m"></div>
+              </div>
+              <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                <span>REM 1h52 · Deep 1h38</span>
+                <span>Eff 94%</span>
+              </div>
+            </button>
+
+            <!-- Row 4: Inflammatory / Recovery -->
+            <button type="button" onclick="openBiomarkerDrawer(&#39;Inflammatory · CK / IL-6&#39;, &#39;184 U/L&#39;, &#39;Ref: 30 – 200 U/L&#39;, &#39;STRAIN&#39;, &#39;warning&#39;, &#39;Post-threshold session creatine kinase elevation (+28% above 30D mean). Expected clearance in 36h.&#39;)" class="w-full text-left bg-surface-container-high border border-outline-variant hover:border-warning rounded p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-md text-on-surface">Inflammatory · CK / IL-6</span>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-md text-warning tabular-nums">184 U/L</span>
+                  <span class="px-gutter-xs py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">STRAIN</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div class="flex-1 h-1.5 bg-surface rounded-full overflow-hidden">
+                  <div class="h-full w-4/5 bg-warning rounded-full"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">IL-6 1.1 pg/mL</span>
+              </div>
+            </button>
+
+            <!-- Row 5: Musculoskeletal / Neuromuscular -->
+            <button type="button" onclick="openBiomarkerDrawer(&#39;Neuromuscular · CMJ Power&#39;, &#39;4.8 kW/kg&#39;, &#39;Ref: &gt; 4.4 kW/kg&#39;, &#39;OPTIMAL&#39;, &#39;success&#39;, &#39;Countermovement jump peak power and grip symmetry within 2.1% of 30D peak baseline.&#39;)" class="w-full text-left bg-surface-container-high border border-outline-variant hover:border-primary rounded p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-md text-on-surface">Neuromuscular Readiness</span>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">4.8 kW/kg</span>
+                  <span class="px-gutter-xs py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">OPT</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div class="flex-1 h-1.5 bg-surface rounded-full overflow-hidden">
+                  <div class="h-full w-5/6 bg-success rounded-full"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Symmetry 98.9%</span>
+              </div>
+            </button>
+          </div>
+        </article>
+
+        <!-- 3. ANOMALY DETECTION & DIFFERENTIAL RISK ENGINE CARD -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-error rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-error" aria-hidden="true">radar</span>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Differential Risk Engine</h2>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-mono text-mono-sm tabular-nums">87% CONF</span>
+          </header>
+
+          <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+            Multi-parameter nocturnal drift detected: <span class="font-mono text-error tabular-nums">+4.8 bpm</span> RHR nadir, <span class="font-mono text-warning tabular-nums">-14%</span> overnight RMSSD, and <span class="font-mono text-secondary tabular-nums">+38m</span> circadian phase shift.
+          </p>
+
+          <!-- Contributing Factors + Mini Radar Breakdown -->
+          <div class="grid grid-cols-5 gap-gutter-md items-center bg-surface border border-outline-variant rounded p-gutter-md">
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Contributing Factors</span>
+              <div class="flex items-center justify-between font-mono text-mono-sm">
+                <span class="text-on-surface-variant">Sympathetic Load</span>
+                <span class="text-error tabular-nums">+22%</span>
+              </div>
+              <div class="flex items-center justify-between font-mono text-mono-sm">
+                <span class="text-on-surface-variant">Core Temp Delta</span>
+                <span class="text-warning tabular-nums">+0.3°C</span>
+              </div>
+              <div class="flex items-center justify-between font-mono text-mono-sm">
+                <span class="text-on-surface-variant">Glycemic Var.</span>
+                <span class="text-success tabular-nums">12.4%</span>
+              </div>
+            </div>
+            <div class="col-span-2 flex justify-center">
+              <svg viewBox="0 0 100 100" class="w-24 h-24" aria-label="5-axis physiological risk radar">
+                <polygon points="50,10 88,38 74,84 26,84 12,38" fill="none" stroke="#242D40" stroke-width="1"></polygon>
+                <polygon points="50,26 72,42 64,70 36,70 28,42" fill="none" stroke="#242D40" stroke-width="1"></polygon>
+                <polygon points="50,16 80,44 65,78 34,68 24,39" fill="#FF4D6D" fill-opacity="0.22" stroke="#FF4D6D" stroke-width="1.5"></polygon>
+              </svg>
+            </div>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-primary uppercase">Suggested Follow-up Check</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Run 60s Orthostatic Tilt &amp; log subjective recovery</span>
+            </div>
+            <button type="button" onclick="switchTab(&#39;scans&#39;)" class="px-gutter-md py-gutter-xs rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+              Start Check
+            </button>
+          </footer>
+        </article>
+
+        <!-- Clinical Disclaimer -->
+        <p class="font-body text-body-sm text-on-surface-variant text-center px-gutter-md">
+          Telemetry visualization for preventive health tracking only; not intended for medical diagnosis or clinical decision-making.
+        </p>
+      </section>
+
+      <!-- =========================================================
+           VIEW 2: DIAGNOSTICS (Interactive Drill-Down & Correlation)
+           ========================================================= -->
+      <section id="view-diagnostics" class="hidden flex-col gap-gutter-md" aria-label="Diagnostic Drill-Down">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">Diagnostic Drill-Down</h2>
+          <span class="font-mono text-mono-sm text-primary">CORRELATION ENGINE</span>
+        </div>
+
+        <!-- Time-Range Selector -->
+        <div role="tablist" aria-label="Time range selector" class="grid grid-cols-6 gap-gutter-xs p-gutter-xs rounded bg-surface-container border border-outline-variant">
+          <button type="button" onclick="selectTimeRange(this, &#39;1H&#39;)" class="time-range-btn py-gutter-xs rounded-sm font-mono text-mono-sm text-on-surface-variant">1H</button>
+          <button type="button" onclick="selectTimeRange(this, &#39;24H&#39;)" class="time-range-btn py-gutter-xs rounded-sm font-mono text-mono-sm bg-surface-container-high text-primary border border-primary">24H</button>
+          <button type="button" onclick="selectTimeRange(this, &#39;7D&#39;)" class="time-range-btn py-gutter-xs rounded-sm font-mono text-mono-sm text-on-surface-variant">7D</button>
+          <button type="button" onclick="selectTimeRange(this, &#39;30D&#39;)" class="time-range-btn py-gutter-xs rounded-sm font-mono text-mono-sm text-on-surface-variant">30D</button>
+          <button type="button" onclick="selectTimeRange(this, &#39;90D&#39;)" class="time-range-btn py-gutter-xs rounded-sm font-mono text-mono-sm text-on-surface-variant">90D</button>
+          <button type="button" onclick="selectTimeRange(this, &#39;LAB&#39;)" class="time-range-btn py-gutter-xs rounded-sm font-mono text-mono-sm text-on-surface-variant">LAB</button>
+        </div>
+
+        <!-- Multi-Metric Overlay Toggle -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button type="button" onclick="toggleOverlay(this)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-sm whitespace-nowrap">HRV (ms) + Glucose</button>
+          <button type="button" onclick="toggleOverlay(this)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm whitespace-nowrap">RHR + SpO2</button>
+          <button type="button" onclick="toggleOverlay(this)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm whitespace-nowrap">Sleep + Cortisol</button>
+        </div>
+
+        <!-- Multi-Series Correlation Chart Card -->
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+          <div class="flex items-center justify-between">
+            <span id="drilldown-window-label" class="font-title text-title-md text-on-surface">24H Autonomic–Glycemic Overlay</span>
+            <span class="font-mono text-mono-sm text-success tabular-nums">r = -0.64</span>
+          </div>
+          <svg viewBox="0 0 320 120" class="w-full h-32" aria-label="Multi-series telemetry correlation chart">
+            <line x1="0" y1="30" x2="320" y2="30" stroke="#242D40" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="60" x2="320" y2="60" stroke="#242D40" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="90" x2="320" y2="90" stroke="#242D40" stroke-dasharray="3 3"></line>
+            <!-- HRV Cyan Curve -->
+            <path d="M0,78 C40,70 70,50 110,42 C150,34 190,48 230,36 C270,24 295,30 320,26" fill="none" stroke="#00E5FF" stroke-width="2"></path>
+            <!-- Glucose Emerald Curve -->
+            <path d="M0,45 C40,48 75,72 115,64 C155,56 190,32 230,54 C270,76 295,60 320,58" fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="4 2"></path>
+          </svg>
+          <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant">
+            <span class="text-primary">● HRV 68 ms</span>
+            <span class="text-success">--- Glucose 91 mg/dL</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           VIEW 3: TRENDS (Longitudinal Analytics & Anomaly Heatmap)
+           ========================================================= -->
+      <section id="view-trends" class="hidden flex-col gap-gutter-md" aria-label="Longitudinal Trends">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">Longitudinal Analytics</h2>
+          <span class="font-mono text-mono-sm text-secondary">30-DAY COHORT</span>
+        </div>
+
+        <!-- 30-Day Anomaly Heatmap -->
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-title-md text-on-surface">30-Day Deviation Heatmap</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">3 FLAGS</span>
+          </div>
+          <div class="grid grid-cols-10 gap-gutter-xs">
+            <div class="h-6 rounded-sm bg-success opacity-70"></div>
+            <div class="h-6 rounded-sm bg-success opacity-80"></div>
+            <div class="h-6 rounded-sm bg-success opacity-60"></div>
+            <div class="h-6 rounded-sm bg-warning opacity-80"></div>
+            <div class="h-6 rounded-sm bg-success opacity-70"></div>
+            <div class="h-6 rounded-sm bg-success opacity-90"></div>
+            <div class="h-6 rounded-sm bg-success opacity-80"></div>
+            <div class="h-6 rounded-sm bg-success opacity-70"></div>
+            <div class="h-6 rounded-sm bg-error opacity-85"></div>
+            <div class="h-6 rounded-sm bg-warning opacity-75"></div>
+            <div class="h-6 rounded-sm bg-success opacity-80"></div>
+            <div class="h-6 rounded-sm bg-success opacity-90"></div>
+            <div class="h-6 rounded-sm bg-success opacity-80"></div>
+            <div class="h-6 rounded-sm bg-success opacity-70"></div>
+            <div class="h-6 rounded-sm bg-success opacity-80"></div>
+            <div class="h-6 rounded-sm bg-success opacity-90"></div>
+            <div class="h-6 rounded-sm bg-success opacity-80"></div>
+            <div class="h-6 rounded-sm bg-success opacity-85"></div>
+            <div class="h-6 rounded-sm bg-success opacity-75"></div>
+            <div class="h-6 rounded-sm bg-primary opacity-90"></div>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant">Emerald: within 1 SD · Amber: 1.5 SD strain · Crimson: multi-axis anomaly.</p>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           VIEW 4: SCANS (Guided Checks & Vitals Log)
+           ========================================================= -->
+      <section id="view-scans" class="hidden flex-col gap-gutter-md" aria-label="Guided Scans">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">Guided Checks &amp; Log</h2>
+          <span class="font-mono text-mono-sm text-primary">PROTOCOL READY</span>
+        </div>
+
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface">60s Orthostatic Tilt Check</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Supine 30s → Standing 30s autonomic response</p>
+            </div>
+            <button type="button" onclick="openScanModal()" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md">Begin</button>
+          </div>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 class="font-title text-title-md text-on-surface">Symptom &amp; Context Tagging</h3>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">High Training Load</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Late Meal (&lt;2h)</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Travel / Jetlag</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Electrolyte Bolus</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           VIEW 5: PROFILE (Devices & Baselines)
+           ========================================================= -->
+      <section id="view-profile" class="hidden flex-col gap-gutter-md" aria-label="Devices and Baselines">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">Devices &amp; Baselines</h2>
+          <span class="font-mono text-mono-sm text-success">4 / 4 ONLINE</span>
+        </div>
+
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between py-gutter-xs border-b border-outline-variant">
+            <span class="font-title text-title-md text-on-surface">Polar H10 ECG Strap</span>
+            <span class="font-mono text-mono-sm text-success">250Hz · 99.6%</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-xs border-b border-outline-variant">
+            <span class="font-title text-title-md text-on-surface">Dexcom G7 CGM</span>
+            <span class="font-mono text-mono-sm text-success">5m · 99.1%</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-xs border-b border-outline-variant">
+            <span class="font-title text-title-md text-on-surface">Oura Gen 4 Ring</span>
+            <span class="font-mono text-mono-sm text-primary">Live · 99.4%</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-xs">
+            <span class="font-title text-title-md text-on-surface">Clinical Lab Panel</span>
+            <span class="font-mono text-mono-sm text-secondary">Synced 06:00</span>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- =========================================================
+         BIOMARKER DETAIL DRAWER (Interactive Modal Sheet)
+         ========================================================= -->
+    <div id="biomarker-drawer" class="hidden fixed inset-0 z-50 bg-surface/80 flex items-end justify-center p-gutter-sm">
+      <div class="w-full max-w-md bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md dock-shadow">
+        <header class="flex items-center justify-between">
+          <div>
+            <h3 id="drawer-title" class="font-headline text-headline-md text-on-surface">hs-CRP</h3>
+            <span id="drawer-ref" class="font-mono text-mono-sm text-on-surface-variant">Ref: &lt; 1.0 mg/L</span>
+          </div>
+          <button type="button" onclick="closeBiomarkerDrawer()" aria-label="Close biomarker drawer" class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="flex items-baseline justify-between bg-surface border border-outline-variant rounded p-gutter-md">
+          <span id="drawer-value" class="font-mono text-mono-xl text-primary tabular-nums">0.42 mg/L</span>
+          <span id="drawer-status" class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">OPTIMAL</span>
+        </div>
+
+        <!-- Historical Distribution Histogram -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase">90-Day Distribution Histogram</span>
+          <div class="h-16 flex items-end gap-1 bg-surface border border-outline-variant rounded p-gutter-sm">
+            <div class="flex-1 bg-outline-variant h-1/4 rounded-sm"></div>
+            <div class="flex-1 bg-outline-variant h-2/4 rounded-sm"></div>
+            <div class="flex-1 bg-primary h-full rounded-sm"></div>
+            <div class="flex-1 bg-outline-variant h-3/4 rounded-sm"></div>
+            <div class="flex-1 bg-outline-variant h-2/5 rounded-sm"></div>
+            <div class="flex-1 bg-outline-variant h-1/5 rounded-sm"></div>
+          </div>
+        </div>
+
+        <p id="drawer-note" class="font-body text-body-md text-on-surface-variant">
+          Consistent with low systemic inflammation.
+        </p>
+
+        <div class="flex items-center gap-gutter-sm">
+          <input id="symptom-note-input" type="text" placeholder="Add clinical note or symptom tag..." class="flex-1 bg-surface border border-outline-variant rounded px-gutter-sm py-gutter-sm font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+          <button type="button" onclick="saveBiomarkerNote()" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         QUICK DIAGNOSTIC SCAN MODAL
+         ========================================================= -->
+    <div id="scan-modal" class="hidden fixed inset-0 z-50 bg-surface/85 flex items-center justify-center p-gutter-lg">
+      <div class="w-full max-w-sm bg-surface-container border border-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-md dock-shadow">
+        <header class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">ecg_heart</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Live Sensor Calibration</h3>
+          </div>
+          <button type="button" onclick="closeScanModal()" aria-label="Close scan modal" class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <div class="bg-surface border border-outline-variant rounded p-gutter-md flex flex-col items-center gap-gutter-sm">
+          <span class="font-mono text-mono-xl text-primary tabular-nums">250 Hz</span>
+          <span class="font-body text-body-sm text-on-surface-variant text-center">Lead-I ECG &amp; PPG optical lock verified at 99.4% signal-to-noise ratio.</span>
+        </div>
+        <button type="button" onclick="closeScanModal()" class="w-full py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md">Complete Snapshot</button>
+      </div>
+    </div>
+
+    <!-- 5. FLOATING BOTTOM NAVIGATION DOCK -->
+    <nav aria-label="Primary destinations" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 bg-surface-container-high border border-outline-variant rounded-full px-gutter-sm py-gutter-xs dock-shadow">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <button type="button" data-nav="command" onclick="switchTab(&#39;command&#39;)" class="nav-btn w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full bg-primary-container text-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-sm">Command</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-nav="diagnostics" onclick="switchTab(&#39;diagnostics&#39;)" class="nav-btn w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+            <span class="font-label text-label-sm">Diag</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-nav="trends" onclick="switchTab(&#39;trends&#39;)" class="nav-btn w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span class="font-label text-label-sm">Trends</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-nav="scans" onclick="switchTab(&#39;scans&#39;)" class="nav-btn w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">ecg_heart</span>
+            <span class="font-label text-label-sm">Scans</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-nav="profile" onclick="switchTab(&#39;profile&#39;)" class="nav-btn w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sensors</span>
+            <span class="font-label text-label-sm">Devices</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      const views = ['command', 'diagnostics', 'trends', 'scans', 'profile'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) {
+          if (v === tabId) {
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+          } else {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        }
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabId) {
+          btn.classList.add('bg-primary-container', 'text-primary');
+          btn.classList.remove('text-on-surface-variant');
+        } else {
+          btn.classList.remove('bg-primary-container', 'text-primary');
+          btn.classList.add('text-on-surface-variant');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleProfileMenu() {
+      const menu = document.getElementById('profile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function selectProfile(name, initials, idLabel, score, delta) {
+      document.getElementById('active-profile-name').textContent = name;
+      document.getElementById('active-profile-id').textContent = idLabel;
+      document.getElementById('readiness-score-val').textContent = score;
+      document.getElementById('readiness-delta').textContent = delta;
+      document.getElementById('profile-menu').classList.add('hidden');
+    }
+
+    function openBiomarkerDrawer(title, value, ref, status, tone, note) {
+      document.getElementById('drawer-title').textContent = title;
+      document.getElementById('drawer-value').textContent = value;
+      document.getElementById('drawer-ref').textContent = ref;
+      document.getElementById('drawer-status').textContent = status;
+      document.getElementById('drawer-note').textContent = note;
+      document.getElementById('biomarker-drawer').classList.remove('hidden');
+    }
+
+    function closeBiomarkerDrawer() {
+      document.getElementById('biomarker-drawer').classList.add('hidden');
+    }
+
+    function saveBiomarkerNote() {
+      const input = document.getElementById('symptom-note-input');
+      if (input.value.trim()) {
+        document.getElementById('drawer-note').textContent = 'Logged: ' + input.value.trim();
+        input.value = '';
+      }
+    }
+
+    function openScanModal() {
+      document.getElementById('scan-modal').classList.remove('hidden');
+    }
+
+    function closeScanModal() {
+      document.getElementById('scan-modal').classList.add('hidden');
+    }
+
+    function selectTimeRange(btn, label) {
+      document.querySelectorAll('.time-range-btn').forEach(b => {
+        b.classList.remove('bg-surface-container-high', 'text-primary', 'border', 'border-primary');
+        b.classList.add('text-on-surface-variant');
+      });
+      btn.classList.add('bg-surface-container-high', 'text-primary', 'border', 'border-primary');
+      btn.classList.remove('text-on-surface-variant');
+      document.getElementById('drilldown-window-label').textContent = label + ' Autonomic–Glycemic Overlay';
+    }
+
+    function toggleOverlay(btn) {
+      btn.classList.toggle('bg-primary-container');
+      btn.classList.toggle('text-on-primary-container');
+      btn.classList.toggle('border-primary');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "Aegis BioTelemetry",
+  "description": "Multi-sensor physiological telemetry command center, diagnostic correlation drill-down, longitudinal analytics, guided autonomic scans, and connected hardware baselines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

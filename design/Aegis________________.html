@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="zh-Hant" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis 生理遙測 — 引導式檢測與日誌</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c14f322e0a0b8985===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090B10',
+        'on-surface': '#EEF0FE',
+        'surface-container': '#11151E',
+        'surface-container-high': '#181E2C',
+        'on-surface-variant': '#A8ABB7',
+        'outline': '#5A5E69',
+        'outline-variant': '#242D40',
+        'primary': '#00E5FF',
+        'on-primary': '#001F24',
+        'primary-container': '#00363D',
+        'on-primary-container': '#9CF0FF',
+        'secondary': '#A78BFA',
+        'on-secondary': '#21005E',
+        'secondary-container': '#381385',
+        'on-secondary-container': '#E8DDFF',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#F59E0B',
+        'on-warning': '#251A00',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FDE68A',
+        'error': '#FF4D6D',
+        'on-error': '#180005',
+        'error-container': '#4C0519',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['10px', { lineHeight: '13px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-xl': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .telemetry-card-glow {
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    }
+    .dock-shadow {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen w-full max-w-md mx-auto bg-surface flex flex-col relative pb-24">
+
+    <!-- 1. TOP TELEMETRY STATUS HEADER (Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin pt-gutter-md pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline-variant">
+          <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm flex items-center justify-center border border-primary">EV</span>
+          <div class="text-left">
+            <div class="font-title text-title-md text-on-surface leading-none" data-design-text-token="title-md">林詠晴醫師</div>
+            <div class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">ID-049 · 檢驗同步</div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: badge-numeric -->
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm tabular-nums">
+            <span data-design-text-token="mono-sm">99.4% 校準</span>
+          </span>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="startProtocol(&#39;30秒 Lead-I 心電圖快照&#39;)" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 active:scale-95 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">ecg_heart</span>
+            <span data-design-text-token="label-md">快篩</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Sensor Sync Strip -->
+      <div class="grid grid-cols-4 gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">ECG 250Hz</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">CGM 5分</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">指環 94%</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+          <span class="font-mono text-mono-sm text-on-surface truncate">檢驗 06:00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT: GUIDED SCANS & SYMPTOM LOG -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-md">
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-md text-on-surface">引導式檢測與日誌</h1>
+        <span id="protocol-status-tag" class="font-mono text-mono-sm text-primary shrink-0 whitespace-nowrap">協定就緒</span>
+      </div>
+
+      <!-- Protocol 1: Orthostatic Tilt -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-primary rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">accessibility_new</span>
+            <h2 class="font-title text-title-md text-on-surface">60 秒姿勢性自主神經測試</h2>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">建議執行</span>
+        </header>
+        <p class="font-body text-body-sm text-on-surface-variant">
+          仰臥 30 秒後立即站立 30 秒，量測心率峰值差 (Orthostatic Δ) 與迷走神經恢復斜率。
+        </p>
+        <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">上次紀錄：+11 bpm</span>
+          <button type="button" onclick="startProtocol(&#39;60 秒姿勢性自主神經測試&#39;)" class="shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md">開始檢測</button>
+        </footer>
+      </article>
+
+      <!-- Protocol 2: 30s ECG Snapshot -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm telemetry-card-glow">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">ecg_heart</span>
+            <h2 class="font-title text-title-md text-on-surface">30 秒 Lead-I 心電圖快照</h2>
+          </div>
+          <button type="button" onclick="startProtocol(&#39;30 秒 Lead-I 心電圖快照&#39;)" class="shrink-0 whitespace-nowrap px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-primary font-label text-label-sm">擷取</button>
+        </header>
+        <p class="font-body text-body-sm text-on-surface-variant">250Hz 單導程即時波形擷取，評估 PR 間期、QTc 與心室早期收縮頻率。</p>
+      </article>
+
+      <!-- Symptom & Context Tagging Log -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md telemetry-card-glow">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-title text-title-md text-on-surface">症狀與生理情境標記</h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant">今日 3 筆</span>
+        </header>
+
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" onclick="addQuickTag(&#39;高強度訓練負荷&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant hover:border-primary text-on-surface font-label text-label-sm">+ 高強度訓練負荷</button>
+          <button type="button" onclick="addQuickTag(&#39;睡前 2 小時進食&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant hover:border-primary text-on-surface font-label text-label-sm">+ 睡前 2 小時進食</button>
+          <button type="button" onclick="addQuickTag(&#39;電解質補充&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant hover:border-primary text-on-surface font-label text-label-sm">+ 電解質補充</button>
+          <button type="button" onclick="addQuickTag(&#39;跨時區飛行&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant hover:border-primary text-on-surface font-label text-label-sm">+ 跨時區飛行</button>
+        </div>
+
+        <div id="vitals-log-list" class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+          <div class="flex items-center justify-between font-mono text-mono-sm">
+            <span class="text-on-surface">07:15 · 晨間靜息血壓 114/72 mmHg</span>
+            <span class="text-success">正常</span>
+          </div>
+          <div class="flex items-center justify-between font-mono text-mono-sm">
+            <span class="text-on-surface">06:00 · 空腹檢驗抽血同步</span>
+            <span class="text-secondary">已同步</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Clinical Disclaimer -->
+      <p class="font-body text-body-sm text-on-surface-variant text-center px-gutter-md">
+        本介面僅供預防性健康追蹤與生理遙測視覺化之用，非作為醫療診斷或臨床決策依據。
+      </p>
+    </main>
+
+    <!-- 5. FLOATING BOTTOM NAVIGATION DOCK (Shell Parity, Scans Active) -->
+    <nav aria-label="主要導覽" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 bg-surface-container-high border border-outline-variant rounded-full px-gutter-sm py-gutter-xs dock-shadow">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../command-center/CommandCenter.html" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-sm">總覽</span>
+          </a>
+        </li>
+        <li>
+          <a href="../diagnostic-drilldown/DiagnosticDrillDown.html" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+            <span class="font-label text-label-sm">診斷</span>
+          </a>
+        </li>
+        <li>
+          <a href="../longitudinal-trends/LongitudinalTrends.html" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span class="font-label text-label-sm">趨勢</span>
+          </a>
+        </li>
+        <li>
+          <a href="#top" aria-current="page" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full bg-primary-container text-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">ecg_heart</span>
+            <span class="font-label text-label-sm">掃描</span>
+          </a>
+        </li>
+        <li>
+          <a href="../connected-devices/ConnectedDevices.html" class="w-full flex flex-col items-center gap-0.5 py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sensors</span>
+            <span class="font-label text-label-sm">裝置</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    function startProtocol(name) {
+      document.getElementById('protocol-status-tag').textContent = '執行中：' + name;
+    }
+
+    function addQuickTag(label) {
+      const list = document.getElementById('vitals-log-list');
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between font-mono text-mono-sm';
+      row.innerHTML = '<span class="text-on-surface">剛剛 · ' + label + '</span><span class="text-primary">已記錄</span>';
+      list.prepend(row);
+    }
+  </script>
+
+
+</body></html>
